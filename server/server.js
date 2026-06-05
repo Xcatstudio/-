@@ -22,6 +22,10 @@ const PORT = process.env.PORT || config.port;
 const BOT_TOKEN = process.env.BOT_TOKEN || config.botToken || '';
 const ADMIN_ID = (process.env.ADMIN_ID || config.adminId || '').toString();
 
+// Ensure directories exist
+const uploadsDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
+
 const app = express();
 app.use(cors());
 app.use(express.json());
@@ -29,11 +33,11 @@ app.use(express.json());
 // Serve frontend (parent dir = project root)
 const frontendPath = path.resolve(__dirname, '..');
 app.use(express.static(frontendPath));
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use('/uploads', express.static(uploadsDir));
 
 // ─── Multer ───
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, path.join(__dirname, 'uploads')),
+  destination: (req, file, cb) => cb(null, uploadsDir),
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname) || '.jpg';
     cb(null, Date.now() + '-' + uuidv4().slice(0, 8) + ext);
@@ -240,7 +244,7 @@ function startBot(token) {
     if (!chId) return;
     const text = newsItem.text + '\n\n📅 ' + new Date(newsItem.date).toLocaleString('ru-RU');
     if (newsItem.image) {
-      const imgPath = path.join(__dirname, 'uploads', path.basename(newsItem.image));
+      const imgPath = path.join(uploadsDir, path.basename(newsItem.image));
       if (fs.existsSync(imgPath)) {
         bot.sendPhoto(chId, imgPath, { caption: text }).catch(() => {});
       } else {
@@ -325,7 +329,7 @@ function startBot(token) {
       if (msg.photo) {
         const caption = msg.caption || '';
         const photo = msg.photo[msg.photo.length - 1];
-        bot.downloadFile(photo.file_id, path.join(__dirname, 'uploads')).then(p => {
+        bot.downloadFile(photo.file_id, uploadsDir).then(p => {
           const filename = path.basename(p);
           const item = {
             id: uuidv4(),
