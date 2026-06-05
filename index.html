@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>FOX TEAM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #000;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar { width: 0; }
+
+        /* ─── iOS GLASS SYSTEM ─── */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(40px) saturate(1.4);
+            -webkit-backdrop-filter: blur(40px) saturate(1.4);
+            border: 0.5px solid rgba(255, 255, 255, 0.06);
+            border-radius: 28px;
+        }
+
+        .glass-light {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(30px) saturate(1.3);
+            -webkit-backdrop-filter: blur(30px) saturate(1.3);
+            border: 0.5px solid rgba(255, 255, 255, 0.04);
+            border-radius: 24px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(36px) saturate(1.35);
+            -webkit-backdrop-filter: blur(36px) saturate(1.35);
+            border: 0.5px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 136, 0, 0.08);
+            transform: translateY(-2px);
+        }
+
+        /* ─── CANVAS ─── */
+        #canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #ambient {
+            position: fixed;
+            top: 50%; left: 50%;
+            width: 600px; height: 600px;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle at center, rgba(255, 136, 0, 0.015), transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            transition: all 0.3s;
+        }
+
+        .cursor {
+            position: fixed;
+            width: 400px; height: 400px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            background: radial-gradient(circle at center, rgba(255, 136, 0, 0.02), transparent 60%);
+            transform: translate(-50%, -50%);
+            transition: left 0.08s linear, top 0.08s linear, opacity 0.4s;
+            opacity: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ─── PROGRESS ─── */
+        #progress {
+            position: fixed;
+            top: 0; left: 0;
+            width: 0; height: 2px;
+            background: linear-gradient(90deg, #ff8800, #ffaa00);
+            z-index: 999;
+            transition: width 0.05s;
+            opacity: 0.7;
+        }
+
+        /* ─── NAVBAR ─── */
+        .nav {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            z-index: 100;
+            padding: 16px 0;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .nav.scrolled {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(40px) saturate(1.5);
+            -webkit-backdrop-filter: blur(40px) saturate(1.5);
+            border-bottom: 0.5px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: -0.3px;
+        }
+
+        .nav-logo img {
+            width: 28px; height: 28px;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 4px;
+            list-style: none;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 3px;
+            border-radius: 40px;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.35);
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 500;
+            padding: 7px 16px;
+            border-radius: 40px;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover { color: #fff; background: rgba(255, 255, 255, 0.05); }
+
+        .nav-tg {
+            display: inline-flex !important;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 136, 0, 0.08) !important;
+            border: 0.5px solid rgba(255, 136, 0, 0.1);
+            color: #ff8800 !important;
+            padding: 7px 14px !important;
+            font-weight: 600 !important;
+        }
+
+        .nav-tg:hover {
+            background: rgba(255, 136, 0, 0.12) !important;
+            border-color: rgba(255, 136, 0, 0.2) !important;
+        }
+
+        /* ─── HERO ─── */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 120px 0 60px;
+        }
+
+        .hero-logo {
+            width: 96px; height: 96px;
+            border-radius: 24px;
+            object-fit: contain;
+            margin-bottom: 24px;
+            animation: float 8s ease-in-out infinite;
+            box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.05);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0); }
+            50% { transform: translateY(-8px) rotate(0.5deg); }
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            line-height: 1;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #ff8800, #ff5500 50%, #ffaa00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.25);
+            font-weight: 400;
+            max-width: 400px;
+            line-height: 1.7;
+            margin-bottom: 36px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: default;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff8800, #ff4400);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(255, 68, 0, 0.15);
+        }
+
+        .btn-primary:hover { transform: translateY(-1px) scale(1.02); box-shadow: 0 6px 28px rgba(255, 68, 0, 0.25); }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.04);
+            border: 0.5px solid rgba(255, 255, 255, 0.06);
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .btn-ghost:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            opacity: 0.2;
+        }
+
+        .scroll-hint .bar {
+            width: 1px; height: 32px;
+            background: linear-gradient(180deg, #ff8800, transparent);
+            animation: scrollBar 2s ease-in-out infinite;
+        }
+
+        @keyframes scrollBar {
+            0% { transform: scaleY(0.3); opacity: 0.3; }
+            50% { transform: scaleY(1); opacity: 1; }
+            100% { transform: scaleY(0.3); opacity: 0.3; }
+        }
+
+        .scroll-hint span {
+            font-size: 0.6rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* ─── REVEAL ─── */
+        .r {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .r.on { opacity: 1; transform: translateY(0); }
+        .r1 { transition-delay: 0.05s; }
+        .r2 { transition-delay: 0.1s; }
+        .r3 { transition-delay: 0.15s; }
+
+        /* ─── WARNING ─── */
+        .warn {
+            margin-bottom: 80px;
+            padding: 20px 28px;
+            text-align: center;
+            background: rgba(255, 68, 0, 0.03);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 0.5px solid rgba(255, 136, 0, 0.06);
+            border-radius: 20px;
+        }
+
+        .warn p {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.35);
+            line-height: 1.7;
+            font-weight: 400;
+        }
+
+        .warn .hl { color: #ff8800; font-weight: 600; }
+        .warn .red { color: #ff4444; font-weight: 600; }
+
+        /* ─── SECTION ─── */
+        .sec-label {
+            text-align: center;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: rgba(255, 136, 0, 0.25);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .sec-title {
+            text-align: center;
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            line-height: 1.15;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .sec-title span {
+            background: linear-gradient(135deg, #ff8800, #ff4400);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sec-desc {
+            text-align: center;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.2);
+            font-weight: 400;
+            max-width: 400px;
+            margin: 0 auto 48px;
+            line-height: 1.6;
+        }
+
+        /* ─── PROJECT ─── */
+        .proj { margin-bottom: 100px; }
+
+        .proj-card {
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .proj-card .tag {
+            display: inline-block;
+            font-size: 0.6rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: rgba(255, 136, 0, 0.4);
+            margin-bottom: 12px;
+        }
+
+        .proj-card h3 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #ff8800, #ff5500);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+        }
+
+        .proj-card .desc {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.25);
+            margin-bottom: 28px;
+        }
+
+        .prog { display: flex; align-items: center; gap: 16px; }
+        .prog-track {
+            flex: 1; height: 4px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .prog-track .fill {
+            height: 100%; width: 0;
+            background: linear-gradient(90deg, #ff4400, #ff8800, #ffaa00);
+            border-radius: 4px;
+            background-size: 200% 100%;
+            animation: pf 2s cubic-bezier(0.16,1,0.3,1) forwards, sh 3s linear infinite;
+        }
+        @keyframes pf { to { width: var(--t); } }
+        @keyframes sh { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+        .prog-info {
+            display: flex; align-items: center; gap: 10px;
+            min-width: 80px; justify-content: flex-end;
+        }
+        .prog-pct {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffaa00, #ff8800);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-variant-numeric: tabular-nums;
+        }
+        .prog-badge {
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255, 170, 0, 0.4);
+            font-weight: 500;
+        }
+
+        /* ─── TEAM ─── */
+        .team { margin-bottom: 100px; }
+        .team-grid {
+            display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;
+        }
+
+        .tm {
+            padding: 32px 36px;
+            text-align: center;
+            min-width: 180px;
+            flex: 1;
+            max-width: 240px;
+            cursor: default;
+        }
+
+        .tm .av {
+            position: relative;
+            width: 64px; height: 64px;
+            margin: 0 auto 16px;
+        }
+
+        .tm .av-ring {
+            position: absolute;
+            inset: -2px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, rgba(255, 136, 0, 0.15), rgba(255, 68, 0, 0.05), rgba(255, 136, 0, 0.15));
+            animation: spin 6s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .tm .av-inner {
+            position: relative;
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: rgba(255, 136, 0, 0.4);
+            z-index: 1;
+            border: 0.5px solid rgba(255, 255, 255, 0.03);
+            transition: all 0.4s;
+        }
+
+        .tm:hover .av-inner {
+            background: rgba(255, 136, 0, 0.08);
+            color: #ff8800;
+        }
+
+        .tm .name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.5);
+            transition: all 0.4s;
+        }
+
+        .tm:hover .name {
+            background: linear-gradient(135deg, #ff8800, #ffaa00);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tm .role {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.15);
+            margin-top: 6px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 400;
+        }
+
+        .tm .dot {
+            width: 4px; height: 4px;
+            border-radius: 50%;
+            background: rgba(34, 197, 94, 0.3);
+            margin: 14px auto 0;
+            animation: dp 2.5s ease-in-out infinite;
+        }
+
+        @keyframes dp { 0%,100%{opacity:0.2} 50%{opacity:1} }
+
+        /* ─── NEWS ─── */
+        .news { margin-bottom: 100px; }
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .nws {
+            overflow: hidden;
+            padding: 0;
+        }
+
+        .nws img {
+            width: 100%; height: 180px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s cubic-bezier(0.16,1,0.3,1);
+        }
+
+        .nws:hover img { transform: scale(1.04); }
+
+        .nws .body { padding: 18px 22px 22px; }
+
+        .nws .dt {
+            font-size: 0.6rem;
+            color: rgba(255, 255, 255, 0.15);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+            font-weight: 400;
+        }
+
+        .nws .tx {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.4);
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        .nws.noimg .body { padding: 24px; }
+
+        .nws-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 48px 20px;
+            color: rgba(255, 255, 255, 0.08);
+            border: 0.5px dashed rgba(255, 255, 255, 0.04);
+            border-radius: 20px;
+        }
+
+        .tg-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 32px;
+            padding: 18px;
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(24px);
+            border: 0.5px solid rgba(255, 136, 0, 0.04);
+            border-radius: 16px;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+        }
+
+        .tg-link:hover {
+            background: rgba(255, 136, 0, 0.03);
+            border-color: rgba(255, 136, 0, 0.08);
+        }
+
+        .tg-link .lbl { font-size: 0.8rem; color: rgba(255, 255, 255, 0.2); }
+        .tg-link .hdl {
+            font-size: 0.95rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #ff8800, #ff4400);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tg-link .arr { color: rgba(255, 255, 255, 0.1); font-size: 1.1rem; transition: transform 0.3s; }
+        .tg-link:hover .arr { transform: translateX(4px); }
+
+        /* ─── DIVIDER ─── */
+        .div {
+            display: flex; align-items: center; gap: 14px;
+            max-width: 200px; margin: 0 auto 36px;
+        }
+        .div-l { flex: 1; height: 0.5px; background: rgba(255, 136, 0, 0.05); }
+        .div-d { width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 136, 0, 0.1); flex-shrink: 0; }
+
+        /* ─── FOOTER ─── */
+        footer {
+            text-align: center;
+            padding: 40px 0 32px;
+            border-top: 0.5px solid rgba(255, 255, 255, 0.02);
+        }
+        footer .br {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.05);
+            margin-bottom: 6px;
+            letter-spacing: 3px;
+        }
+        footer .cp { color: rgba(255, 255, 255, 0.04); font-size: 0.75rem; font-weight: 400; }
+
+        .fb {
+            display: inline-flex; align-items: center; gap: 6px;
+            margin-top: 16px;
+            padding: 6px 16px;
+            background: rgba(255, 50, 50, 0.02);
+            border: 0.5px solid rgba(255, 50, 50, 0.04);
+            border-radius: 60px;
+            color: rgba(255, 85, 85, 0.25);
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+        .fb .pd { width: 4px; height: 4px; border-radius: 50%; background: rgba(255, 68, 68, 0.2); animation: dp 1.5s ease-in-out infinite; }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3rem; letter-spacing: -1px; }
+            .hero-logo { width: 72px; height: 72px; border-radius: 20px; }
+            .nav-links a { padding: 6px 12px; font-size: 0.7rem; }
+            .proj-card { padding: 28px; }
+            .proj-card h3 { font-size: 2rem; }
+            .prog { flex-direction: column; align-items: stretch; }
+            .prog-info { justify-content: space-between; }
+            .sec-title { font-size: 1.8rem; }
+            .tm { padding: 24px 28px; }
+            .news-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 { font-size: 2.2rem; }
+            .hero-actions { flex-direction: column; align-items: center; }
+            .proj-card { padding: 20px; border-radius: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="progress"></div>
+    <div id="ambient"></div>
+    <div class="cursor" id="cursor"></div>
+    <canvas id="canvas"></canvas>
+
+    <!-- NAV -->
+    <nav class="nav" id="nav">
+        <div class="nav-inner">
+            <a href="#" class="nav-logo">
+                <img src="logo/logo.png" alt=""> FOX TEAM
+            </a>
+            <ul class="nav-links">
+                <li><a href="#proj">Проекты</a></li>
+                <li><a href="#team">Команда</a></li>
+                <li><a href="#news">Новости</a></li>
+                <li><a href="https://t.me/FOXteamk" target="_blank" class="nav-tg">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0a12 12 0 00-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                    @FOXteamk
+                </a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <!-- HERO -->
+        <section class="hero">
+            <img class="hero-logo" src="logo/logo.png" alt="">
+            <h1>FOX TEAM</h1>
+            <p>Разработка игр и цифровых продуктов. Официальный сайт команды.</p>
+            <div class="hero-actions">
+                <a href="#proj" class="btn btn-primary">
+                    Наши проекты
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </a>
+                <a href="https://t.me/FOXteamk" target="_blank" class="btn btn-ghost">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0a12 12 0 00-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                    Telegram
+                </a>
+            </div>
+            <div class="scroll-hint">
+                <div class="bar"></div>
+                <span>Листай</span>
+            </div>
+        </section>
+
+        <!-- WARNING -->
+        <div class="warn r" id="proj">
+            <p><span class="hl">ВНИМАНИЕ!</span> Это официальный сайт <span class="hl">FOX TEAM</span>. Здесь можно скачать наши игры.<br>У сайта могут быть <span class="red">подделки</span> &mdash; всегда проверяйте адресную строку!</p>
+        </div>
+
+        <!-- PROJECT -->
+        <div class="proj r r1">
+            <div class="sec-label">Активный проект</div>
+            <h2 class="sec-title">Над чем мы <span>работаем</span></h2>
+            <p class="sec-desc">Следите за прогрессом разработки нашего флагманского проекта</p>
+
+            <div class="proj-card glass" id="pc">
+                <div class="tag">В разработке</div>
+                <h3>CRASHJL</h3>
+                <p class="desc">Захватывающий игровой проект от FOX TEAM</p>
+                <div class="prog">
+                    <div class="prog-track">
+                        <div class="fill" style="--t:80%"></div>
+                    </div>
+                    <div class="prog-info">
+                        <span class="prog-pct" id="pct">80%</span>
+                        <span class="prog-badge">В работе</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TEAM -->
+        <div class="team" id="team">
+            <div class="r">
+                <div class="sec-label">Состав</div>
+                <h2 class="sec-title">Участники <span>команды</span></h2>
+                <p class="sec-desc">Люди, которые создают наши проекты</p>
+            </div>
+
+            <div class="div"><div class="div-l"></div><div class="div-d"></div><div class="div-l"></div></div>
+
+            <div class="team-grid">
+                <div class="tm glass-card r r1">
+                    <div class="av">
+                        <div class="av-ring"></div>
+                        <div class="av-inner">G</div>
+                    </div>
+                    <div class="name">ggernaut88</div>
+                    <div class="role">Участник</div>
+                    <div class="dot"></div>
+                </div>
+                <div class="tm glass-card r r2">
+                    <div class="av">
+                        <div class="av-ring"></div>
+                        <div class="av-inner">K</div>
+                    </div>
+                    <div class="name">ko6tik</div>
+                    <div class="role">Участник</div>
+                    <div class="dot"></div>
+                </div>
+                <div class="tm glass-card r r3">
+                    <div class="av">
+                        <div class="av-ring"></div>
+                        <div class="av-inner">W</div>
+                    </div>
+                    <div class="name">Wise</div>
+                    <div class="role">Участник</div>
+                    <div class="dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NEWS -->
+        <div class="news" id="news">
+            <div class="r">
+                <div class="sec-label">Лента</div>
+                <h2 class="sec-title">Последние <span>новости</span></h2>
+                <p class="sec-desc">Все новости команды FOX TEAM в одном месте</p>
+            </div>
+
+            <div class="r r1">
+                <div class="news-grid" id="ng">
+                    <div class="nws-empty" id="ne">
+                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <p style="margin-top:10px;font-size:0.85rem">Новостей пока нет</p>
+                    </div>
+                </div>
+            </div>
+
+            <a href="https://t.me/FOXteamk" target="_blank" class="tg-link r r2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#ff8800"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0a12 12 0 00-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                <span class="lbl">Все новости в Telegram:</span>
+                <span class="hdl">@FOXteamk</span>
+                <span class="arr">&rarr;</span>
+            </a>
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <div class="br">FOX TEAM</div>
+            <p class="cp">&copy; 2026 FOX TEAM. Все права защищены.</p>
+            <div class="fb"><span class="pd"></span> Остерегайтесь поддельных сайтов</div>
+        </div>
+    </footer>
+
+    <script>
+        // ─── AMBIENT GLOW FOLLOW ───
+        const amb = document.getElementById('ambient');
+        document.addEventListener('mousemove', e => {
+            amb.style.left = e.clientX + 'px';
+            amb.style.top = e.clientY + 'px';
+            amb.style.transform = 'translate(-50%, -50%)';
+        });
+
+        // ─── CURSOR ───
+        const cur = document.getElementById('cursor');
+        document.addEventListener('mousemove', e => { cur.style.left = e.clientX + 'px'; cur.style.top = e.clientY + 'px'; cur.style.opacity = '1'; });
+        document.addEventListener('mouseleave', () => { cur.style.opacity = '0'; });
+
+        // ─── PARTICLES ───
+        const c = document.getElementById('canvas'), cx = c.getContext('2d');
+        let W, H, ps = [], ts = [];
+
+        function rs() { W = c.width = window.innerWidth; H = c.height = window.innerHeight; }
+        rs(); window.addEventListener('resize', rs);
+
+        class P {
+            constructor() {
+                this.x = Math.random() * W; this.y = Math.random() * H;
+                this.s = Math.random() * 1.2 + 0.2;
+                this.a = Math.random() * Math.PI * 2;
+                this.vx = Math.cos(this.a) * (Math.random() * 0.15 + 0.02);
+                this.vy = Math.sin(this.a) * (Math.random() * 0.15 + 0.02);
+                this.o = Math.random() * 0.15 + 0.02;
+            }
+            u() {
+                const dx = this.x - mx, dy = this.y - my, d = Math.sqrt(dx * dx + dy * dy);
+                if (d < 80 && d > 0) { const f = (1 - d / 80) * 0.3; this.vx += (dx / d) * f; this.vy += (dy / d) * f; }
+                this.vx *= 0.97; this.vy *= 0.97; const sp = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
+                if (sp > 0.5) { this.vx = (this.vx / sp) * 0.5; this.vy = (this.vy / sp) * 0.5; }
+                this.x += this.vx; this.y += this.vy;
+                if (this.x < -30 || this.x > W + 30 || this.y < -30 || this.y > H + 30) { this.x = Math.random() * W; this.y = Math.random() * H; }
+            }
+            d() {
+                const g = Math.min(1, Math.sqrt(this.vx * this.vx + this.vy * this.vy) * 4);
+                cx.beginPath(); cx.arc(this.x, this.y, this.s + g * 0.8, 0, Math.PI * 2);
+                cx.fillStyle = `rgba(255,180,120,${this.o + g * 0.1})`; cx.fill();
+            }
+        }
+
+        for (let i = 0; i < 80; i++) ps.push(new P());
+
+        let mx = -1000, my = -1000, mSpd = 0, pMx = -1000, pMy = -1000, tt = 0;
+
+        document.addEventListener('mousemove', e => { pMx = mx; pMy = my; mx = e.clientX; my = e.clientY; mSpd = Math.sqrt((mx - pMx) ** 2 + (my - pMy) ** 2); });
+        document.addEventListener('mouseleave', () => { mx = -1000; my = -1000; mSpd = 0; });
+
+        addEventListener('click', e => {
+            for (let i = 0; i < 15; i++) {
+                const a = Math.random() * Math.PI * 2, s = Math.random() * 1.5 + 0.3;
+                const t = { x: e.clientX, y: e.clientY, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: 0.7 + Math.random() * 0.3, sz: Math.random() * 1.5 + 0.3 };
+                ts.push(t);
+            }
+        });
+
+        function an() {
+            cx.clearRect(0, 0, W, H);
+
+            if (mSpd > 1 && mx > 0) {
+                tt += mSpd * 0.05;
+                while (tt > 1) { tt--;
+                    const t = { x: mx + (Math.random() - 0.5) * 3, y: my + (Math.random() - 0.5) * 3, vx: (Math.random() - 0.5) * 0.15, vy: (Math.random() - 0.5) * 0.15, l: 0.3 + Math.random() * 0.2, sz: Math.random() * 1 + 0.2 };
+                    ts.push(t);
+                }
+            }
+
+            if (mx > 0) {
+                for (const p of ps) {
+                    const dx = p.x - mx, dy = p.y - my, d = Math.sqrt(dx * dx + dy * dy);
+                    if (d < 80) { cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(mx, my); cx.strokeStyle = `rgba(255,136,0,${0.03 * (1 - d / 80)})`; cx.lineWidth = 0.3; cx.stroke(); }
+                }
+            }
+
+            for (const p of ps) { p.u(); p.d(); }
+
+            for (let i = 0; i < ps.length; i++) {
+                for (let j = i + 1; j < ps.length; j++) {
+                    const dx = ps[i].x - ps[j].x, dy = ps[i].y - ps[j].y, d = Math.sqrt(dx * dx + dy * dy);
+                    if (d < 70) { cx.beginPath(); cx.moveTo(ps[i].x, ps[i].y); cx.lineTo(ps[j].x, ps[j].y); cx.strokeStyle = `rgba(255,136,0,${0.015 * (1 - d / 70)})`; cx.lineWidth = 0.2; cx.stroke(); }
+                }
+            }
+
+            for (let i = ts.length - 1; i >= 0; i--) {
+                const t = ts[i]; t.vx *= 0.95; t.vy *= 0.95; t.x += t.vx; t.y += t.vy; t.l -= 0.02; t.sz *= 0.97;
+                cx.beginPath(); cx.arc(t.x, t.y, t.sz, 0, Math.PI * 2); cx.fillStyle = `rgba(255,136,80,${t.l * 0.15})`; cx.fill();
+                if (t.l <= 0) ts.splice(i, 1);
+            }
+            if (ts.length > 300) ts.splice(0, ts.length - 300);
+
+            requestAnimationFrame(an);
+        }
+        an();
+
+        // ─── SCROLL ───
+        const pb = document.getElementById('progress');
+        addEventListener('scroll', () => {
+            const h = document.documentElement.scrollHeight - innerHeight;
+            pb.style.width = (scrollY / h * 100) + '%';
+        });
+
+        const nav = document.getElementById('nav');
+        addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 60));
+
+        // ─── REVEAL ───
+        const rv = document.querySelectorAll('.r');
+        const ob = new IntersectionObserver(entries => { for (const e of entries) { if (e.isIntersecting) e.target.classList.add('on'); } }, { threshold: 0.1 });
+        for (const el of rv) ob.observe(el);
+
+        // ─── PCT ───
+        const pct = document.getElementById('pct'), pc = document.getElementById('pc');
+        let cnt = false;
+        const po = new IntersectionObserver(entries => {
+            for (const e of entries) {
+                if (e.isIntersecting && !cnt) {
+                    cnt = true; let c = 0;
+                    const st = Math.ceil(80 / (1500 / 16));
+                    const t = setInterval(() => { c += st; if (c >= 80) { c = 80; clearInterval(t); } pct.textContent = c + '%'; }, 16);
+                }
+            }
+        }, { threshold: 0.5 });
+        po.observe(pc);
+
+        // ─── NEWS ───
+        async function ld() {
+            const g = document.getElementById('ng'), e = document.getElementById('ne');
+            try {
+                const r = await fetch('/api/news');
+                if (!r.ok) throw Error();
+                const d = await r.json();
+                if (!d.length) return;
+                e.style.display = 'none';
+                for (const n of d) {
+                    const card = document.createElement('div');
+                    card.className = 'nws glass-card' + (n.image ? '' : ' noimg');
+                    const ds = new Date(n.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                    let h = '';
+                    if (n.image) h += `<img src="${n.image}" alt="" loading="lazy">`;
+                    h += `<div class="body"><div class="dt">${ds}</div><div class="tx">${esc(n.text)}</div></div>`;
+                    card.innerHTML = h;
+                    g.appendChild(card);
+                }
+            } catch { e.innerHTML = '<p style="color:rgba(255,255,255,0.06)">Сервер новостей недоступен</p>'; }
+        }
+        function esc(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+        ld();
+    </script>
+
+</body>
+</html>
